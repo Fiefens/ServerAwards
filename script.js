@@ -83,7 +83,6 @@ AWARDS.forEach((a, i) => {
   img.className = 'cert';
   img.alt = `${a.intro}, presented to ${a.to}. ${a.why}`;
   img.decoding = 'sync';
-  img.fetchPriority = i < 3 ? 'high' : 'low';
   img.dataset.src = `assets/awards/${a.img}.webp`;
   certs.push(img);
   addScene(1.6, 'award', img, joinText('p', 'mid', a.to));
@@ -204,18 +203,39 @@ function render(p, sinceLoad) {
 }
 
 /* ---------- Certificates ---------- */
-// All fetched up front, in running order. Each stays invisible until it is fully
-// ready, then fades in, so a slow download never shows as an empty box.
-function loadCert(img, tries = 0) {
-  return new Promise((done) => {
-    img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())
-      .then(() => { img.classList.add('ready'); done(); });
-    img.onerror = () => {
-      if (tries >= 5) return done();
-      setTimeout(() => loadCert(img, tries + 1).then(done), 600 * 2 ** tries);
+// GitHub's servers sometimes stall partway through a file. If a certificate has not
+// arrived within STALL ms, the same file is also requested from jsDelivr (a public
+// mirror of this repo), then from GitHub again. Whichever finishes first is used.
+const STALL = 1500;
+const MIRROR = 'https://cdn.jsdelivr.net/gh/Fiefens/ServerAwards@main/';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchCert(path) {
+  for (let round = 0; round < 4; round++) {
+    const stop = new AbortController();
+    const get = async (url, delay) => {
+      await wait(delay);
+      const res = await fetch(url, { signal: stop.signal });
+      if (!res.ok) throw new Error(`${res.status} ${url}`);
+      return res.blob();
     };
-    img.src = img.dataset.src + (tries ? `?retry=${tries}` : '');
-  });
+    const timer = setTimeout(() => stop.abort(), 20000);
+    try {
+      return await Promise.any([
+        get(path, 0), get(MIRROR + path, STALL), get(`${path}?retry=${round}`, STALL * 4),
+      ]);
+    } catch { await wait(1000 * (round + 1)); } finally { clearTimeout(timer); stop.abort(); }
+  }
+  return null;
+}
+
+// Each certificate stays invisible until it is fully ready, then fades in,
+// so a slow download never shows as an empty box.
+async function loadCert(img) {
+  const blob = await fetchCert(img.dataset.src);
+  img.src = blob ? URL.createObjectURL(blob) : img.dataset.src;
+  await img.decode().catch(() => {});
+  img.classList.add('ready');
 }
 // The large music file waits its turn, unless someone presses play first.
 Promise.all(certs.map((img) => loadCert(img))).then(() => {
