@@ -1,0 +1,92 @@
+/* Engravers Gothic is a commercial font. If you own a licence that covers web use,
+   put the file in assets/ and add to src below:
+   , url("assets/EngraversGothic.woff2") format("woff2") */
+@font-face {
+  font-family: "Engravers Gothic Local";
+  src: local("Engravers Gothic BT"), local("EngraversGothic BT"), local("EngraversGothicBT-Regular"), local("Engravers Gothic");
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: #000; }
+body {
+  color: #fff;
+  font-family: "Engravers Gothic Local", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 125%;
+  font-weight: 400;
+  font-variant-caps: small-caps;
+  letter-spacing: .06em;
+  overflow-x: hidden;
+}
+#helix, #veil, #stage { position: fixed; inset: 0; width: 100%; height: 100%; }
+#helix { z-index: 0; }
+#veil {
+  z-index: 1; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 75% 48% at 50% 50%, rgba(0,0,0,.86) 0%, rgba(0,0,0,.66) 50%, transparent 100%);
+}
+#track { pointer-events: none; }
+.ape {
+  position: fixed; z-index: 2; top: 50%; pointer-events: none; opacity: 0;
+  width: min(27vw, 56vh); will-change: transform, opacity;
+}
+.ape.left { left: 1.5vw; }
+.ape.right { right: 1.5vw; }
+
+#stage { z-index: 3; pointer-events: none; }
+.scene {
+  position: absolute; inset: 0; visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(14px, 2.6vh, 30px);
+  padding: 64px max(20px, env(safe-area-inset-left)) ;
+  text-align: center; will-change: transform, opacity;
+}
+.scene p, .scene h1, .scene h2 { font-weight: 400; line-height: 1.2; text-wrap: balance; }
+.big { font-size: clamp(1.9rem, 5.2vw, 5rem); max-width: min(92vw, 17em); }
+h1.big { font-size: clamp(2.3rem, 7vw, 7rem); }
+.mid { font-size: clamp(1.25rem, 2.4vw, 2.3rem); max-width: 90vw; }
+.small { font-size: clamp(1.05rem, 1.35vw, 1.35rem); max-width: min(88vw, 44em); }
+.w { display: inline-block; white-space: nowrap; }
+.l { display: inline-block; }
+
+.cert {
+  display: block; width: min(92vw, 84vh, 940px); height: auto; aspect-ratio: 1600 / 1123;
+  border-radius: 1%; background: #fffff0;
+  box-shadow: 0 0 90px rgba(255,255,255,.2);
+}
+.award { gap: clamp(8px, 1.5vh, 18px); }
+
+button {
+  font: inherit; letter-spacing: inherit; font-variant-caps: inherit;
+  color: #fff; background: rgba(0,0,0,.6); border: 1px solid #fff; cursor: pointer;
+}
+button:hover { background: #fff; color: #000; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.go { pointer-events: auto; font-size: 1.15rem; padding: .7em 1.7em .8em; margin-top: 1vh; }
+#sound {
+  position: fixed; z-index: 5; font-size: 1rem; padding: .55em 1.1em .65em; border-color: rgba(255,255,255,.45);
+  right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+@media (orientation: portrait) {
+  #veil { background: radial-gradient(ellipse 120% 36% at 50% 50%, rgba(0,0,0,.86) 0%, rgba(0,0,0,.66) 55%, transparent 100%); }
+  .ape { width: min(46vw, 30vh); top: 16%; }
+  .ape.left { left: -5vw; }
+  .ape.right { right: -5vw; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .scene { padding-block: 12px; }
+  .cert { width: min(60vw, 86vh); }
+  h1.big { font-size: 2.6rem; }
+}
+noscript { position: fixed; inset: 40% 0 auto; text-align: center; z-index: 9; }
+.join { text-shadow: 0 0 .35em #000, 0 0 .7em #000; }
+@media (orientation: landscape) {
+  .ape { width: min(21vw, 52vh); }
+  .text .big { font-size: clamp(1.5rem, 3.7vw, 4.4rem); max-width: 54vw; }
+  .text h1.big { font-size: clamp(1.7rem, 4.6vw, 5.4rem); }
+  .text .mid { max-width: 52vw; }
+  .cert { width: min(54vw, 84vh, 940px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .award .small { max-width: 56vw; font-size: .85rem; }
+  .cert { width: min(54vw, 78vh); }
+  #sound { font-size: .8rem; }
+}
