@@ -7,10 +7,8 @@
 <title>The Server Awards</title>
 <meta name="description" content="A place where dreams come true.">
 <link rel="icon" href="assets/diamond.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300..500&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="assets/EngraversGothic.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="helix" aria-hidden="true"></canvas>
@@ -20,8 +18,8 @@
 <main id="stage"></main>
 <div id="track" aria-hidden="true"></div>
 <button id="sound" type="button">Play music</button>
-<audio id="music" src="assets/ceremony.mp3" loop preload="auto"></audio>
+<audio id="music" src="assets/ceremony.mp3" loop preload="none"></audio>
 <noscript>The ceremony needs JavaScript turned on.</noscript>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>

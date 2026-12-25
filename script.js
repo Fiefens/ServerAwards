@@ -72,20 +72,23 @@ function button(text, fn) {
 addScene(1, 'text', joinText('h1', 'big', 'The Server Awards'),
   joinText('p', 'mid', 'A place where dreams come true'),
   button('Begin the ceremony', () => { play(); goTo(1); }));
-addScene(1.1, 'text', joinText('p', 'big', 'Tonight, we honor the chosen'));
+addScene(1.1, 'text', joinText('p', 'big', "It's time for a very serious ceremony"),
+  joinText('p', 'small', 'scroll'));
 
+const certs = [];
 AWARDS.forEach((a, i) => {
   if (i === AWARDS.length - 1) addScene(1.1, 'text', joinText('p', 'big', 'One award remains'));
   addScene(1.2, 'text', joinText('h2', 'big', a.intro), joinText('p', 'mid', 'goes to...'));
   const img = new Image(1600, 1123);
   img.className = 'cert';
   img.alt = `${a.intro}, presented to ${a.to}. ${a.why}`;
+  img.decoding = 'sync';
+  img.fetchPriority = i < 3 ? 'high' : 'low';
   img.dataset.src = `assets/awards/${a.img}.webp`;
-  const kids = [img, joinText('p', 'mid', a.to)];
-  if (a.why) kids.push(joinText('p', 'small', a.why));
-  addScene(1.6, 'award', ...kids);
+  certs.push(img);
+  addScene(1.6, 'award', img, joinText('p', 'mid', a.to));
 });
-addScene(1, 'text', joinText('p', 'big', 'Congratulations to every winner'),
+addScene(1, 'text', joinText('p', 'big', 'congratulations all'),
   button('Watch it again', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })));
 
 let total = 0;
@@ -169,8 +172,6 @@ function render(p, sinceLoad) {
     const t = p - s.start;
     let inn = i === 0 ? clamp(sinceLoad / 3.2) : clamp(t / FADE);
     const out = i === scenes.length - 1 ? 0 : clamp((t - (s.len - FADE)) / FADE);
-    // Fetch certificates shortly before they are needed.
-    if (s.img && s.img.dataset.src && t > -5 && t < s.len + 3) { s.img.src = s.img.dataset.src; delete s.img.dataset.src; }
 
     const visible = inn > 0 && out < 1;
     if (visible !== s.shown) { s.el.style.visibility = visible ? 'visible' : 'hidden'; s.shown = visible; s.last = -1; }
@@ -201,6 +202,25 @@ function render(p, sinceLoad) {
   apeL.style.transform = `translate(${-gap}vw, calc(-50% + ${lift}vh))`;
   apeR.style.transform = `translate(${gap}vw, calc(-50% + ${lift}vh)) scaleX(-1)`;
 }
+
+/* ---------- Certificates ---------- */
+// All fetched up front, in running order. Each stays invisible until it is fully
+// ready, then fades in, so a slow download never shows as an empty box.
+function loadCert(img, tries = 0) {
+  return new Promise((done) => {
+    img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())
+      .then(() => { img.classList.add('ready'); done(); });
+    img.onerror = () => {
+      if (tries >= 5) return done();
+      setTimeout(() => loadCert(img, tries + 1).then(done), 600 * 2 ** tries);
+    };
+    img.src = img.dataset.src + (tries ? `?retry=${tries}` : '');
+  });
+}
+// The large music file waits its turn, unless someone presses play first.
+Promise.all(certs.map((img) => loadCert(img))).then(() => {
+  if (music.paused && music.preload === 'none') music.preload = 'auto';
+});
 
 /* ---------- Music ---------- */
 // Browsers only allow sound after a click, tap or key press.
