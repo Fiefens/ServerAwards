@@ -22,7 +22,7 @@ const SCREENS = 0.75;    // screen heights of scrolling per unit of scene length
 
 /* ---------- Build the scenes ---------- */
 const $ = (id) => document.getElementById(id);
-const stage = $('stage'), track = $('track'), veil = $('veil'), music = $('music'), soundBtn = $('sound');
+const stage = $('stage'), track = $('track'), veil = $('veil'), music = $('music');
 const [apeL, apeR] = document.querySelectorAll('.ape');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scenes = [];
@@ -87,8 +87,7 @@ AWARDS.forEach((a, i) => {
   certs.push(img);
   addScene(1.6, 'award', img, joinText('p', 'mid', a.to));
 });
-addScene(1, 'text', joinText('p', 'big', 'congratulations all'),
-  button('Watch it again', () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })));
+addScene(1, 'text', joinText('p', 'big', 'congratulations all'));
 
 let total = 0;
 for (const s of scenes) { s.start = total; total += s.len; }
@@ -243,32 +242,23 @@ Promise.all(certs.map((img) => loadCert(img))).then(() => {
 });
 
 /* ---------- Music ---------- */
-// Browsers only allow sound after a click, tap or key press.
-let wanted = true, fadeId = 0;
-function label() {
-  const on = !music.paused;
-  soundBtn.textContent = on ? 'Mute music' : 'Play music';
-}
+// Browsers only allow sound after a click, tap or key press, so the music starts with
+// the Begin button, or with the first of those if someone scrolls past it.
+const GESTURES = ['pointerup', 'touchend', 'keydown'];
+let started = false;
 function play() {
-  wanted = true;
-  if (!music.paused) return;
+  if (started) return;
+  started = true;
   music.volume = 0;
   music.play().then(() => {
-    clearInterval(fadeId);
-    fadeId = setInterval(() => {
+    for (const type of GESTURES) removeEventListener(type, play);
+    const fade = setInterval(() => {
       music.volume = Math.min(VOLUME, music.volume + VOLUME / 40);
-      if (music.volume >= VOLUME) clearInterval(fadeId);
+      if (music.volume >= VOLUME) clearInterval(fade);
     }, 75);
-  }).catch(() => {});
+  }).catch(() => { started = false; });
 }
-soundBtn.addEventListener('click', () => {
-  if (music.paused) play(); else { wanted = false; music.pause(); }
-});
-for (const type of ['pointerup', 'touchend', 'keydown']) {
-  addEventListener(type, (e) => { if (wanted && !soundBtn.contains(e.target)) play(); }, { passive: true });
-}
-music.addEventListener('play', label);
-music.addEventListener('pause', label);
+for (const type of GESTURES) addEventListener(type, play, { passive: true });
 
 /* ---------- Loop ---------- */
 let shownP = 0, rise = 0, then = 0, began = 0;

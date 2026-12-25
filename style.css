@@ -58,10 +58,6 @@ button {
 button:hover { background: #fff; color: #000; }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .go { pointer-events: auto; font-size: 1.15rem; padding: .7em 1.7em .8em; margin-top: 1vh; }
-#sound {
-  position: fixed; z-index: 5; font-size: 1rem; padding: .55em 1.1em .65em; border-color: rgba(255,255,255,.45);
-  right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
-}
 
 @media (orientation: portrait) {
   #veil { background: radial-gradient(ellipse 120% 36% at 50% 50%, rgba(0,0,0,.86) 0%, rgba(0,0,0,.66) 55%, transparent 100%); }
@@ -85,6 +81,5 @@ noscript { position: fixed; inset: 40% 0 auto; text-align: center; z-index: 9; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .cert { width: min(54vw, 100vh); }
-  #sound { font-size: .8rem; }
 }
 .award .mid { font-size: clamp(1.6rem, 3vw, 3rem); }
