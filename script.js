@@ -245,20 +245,34 @@ Promise.all(certs.map((img) => loadCert(img))).then(() => {
 // Browsers only allow sound after a click, tap or key press, so the music starts with
 // the Begin button, or with the first of those if someone scrolls past it.
 const GESTURES = ['pointerup', 'touchend', 'keydown'];
+const SONG = ['assets/ceremony.mp3', MIRROR + 'assets/ceremony.mp3'];
 let started = false;
 function play() {
   if (started) return;
   started = true;
   music.volume = 0;
-  music.play().then(() => {
-    for (const type of GESTURES) removeEventListener(type, play);
-    const fade = setInterval(() => {
-      music.volume = Math.min(VOLUME, music.volume + VOLUME / 40);
-      if (music.volume >= VOLUME) clearInterval(fade);
-    }, 75);
-  }).catch(() => { started = false; });
+  music.play().catch((err) => { if (err.name === 'NotAllowedError') started = false; });
 }
 for (const type of GESTURES) addEventListener(type, play, { passive: true });
+
+// Fades the song in once it is really playing. If it freezes, carries on from the same
+// spot using the other source, then gives that one longer to respond.
+let songAt = 0, stuck = 0, patience = 1500, source = 0;
+setInterval(() => {
+  if (!started || (music.paused && !music.error)) return;
+  if (music.currentTime !== songAt) {
+    songAt = music.currentTime;
+    stuck = 0;
+    music.volume = Math.min(VOLUME, music.volume + VOLUME / 30);
+  } else if ((stuck += 100) >= patience) {
+    stuck = 0;
+    patience = 7000;
+    source = 1 - source;
+    music.src = SONG[source];
+    music.currentTime = songAt;
+    music.play().catch(() => {});
+  }
+}, 100);
 
 /* ---------- Loop ---------- */
 let shownP = 0, rise = 0, then = 0, began = 0;
